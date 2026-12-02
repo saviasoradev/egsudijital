@@ -192,7 +192,7 @@ float snoise(vec3 v){const vec2 C=vec2(1./6.,1./3.);const vec4 D=vec4(0.,.5,1.,2
 const VS=NOISE+`
 uniform float uTime,uAmp,uFreq,uSpike;uniform vec3 uPoke;
 varying vec3 vN,vPos;varying float vD;
-float disp(vec3 q){vec3 d=normalize(q);float n=snoise(d*uFreq+vec3(uTime*.22,uTime*.17,-uTime*.19))*uAmp;n+=snoise(d*uFreq*2.4-uTime*.31)*uAmp*.32;n+=pow(max(snoise(d*3.1+uTime*.12),0.),2.)*uSpike;n+=smoothstep(.75,1.,dot(d,uPoke))*.18*length(uPoke);return n;}
+float disp(vec3 q){vec3 d=normalize(q);float n=snoise(d*uFreq+vec3(uTime*.2,uTime*.15,-uTime*.17))*uAmp;n+=snoise(d*uFreq*1.9-uTime*.23)*uAmp*.18;n+=smoothstep(.2,.9,snoise(d*2.2+uTime*.12))*uSpike;n+=smoothstep(.75,1.,dot(d,uPoke))*.18*length(uPoke);return n;}
 void main(){vec3 n=normalize(position);float r=length(position);
 vec3 tg=normalize(cross(n,abs(n.y)<.99?vec3(0.,1.,0.):vec3(1.,0.,0.)));vec3 bt=normalize(cross(n,tg));float e=.012;
 vec3 q0=n*(r+disp(n));vec3 a=normalize(n+tg*e);vec3 q1=a*(r+disp(a));vec3 b=normalize(n+bt*e);vec3 q2=b*(r+disp(b));
@@ -200,18 +200,17 @@ vec3 nn=normalize(cross(q1-q0,q2-q0));if(dot(nn,n)<0.)nn=-nn;
 vN=normalize(normalMatrix*nn);vec4 mv=modelViewMatrix*vec4(q0,1.);vPos=mv.xyz;vD=disp(n);gl_Position=projectionMatrix*mv;}`;
 const FS=`uniform float uGold,uTime,uGlow;varying vec3 vN,vPos;varying float vD;
 void main(){vec3 V=normalize(-vPos),N=normalize(vN),Rf=reflect(-V,N);
-float fr=pow(1.-max(dot(N,V),0.),3.);float y=Rf.y*.5+.5;
-vec3 env=mix(vec3(.015,.03,.09),vec3(.42,.5,.72),smoothstep(.42,1.,y));
-env+=(smoothstep(.47,.5,y)-smoothstep(.5,.6,y))*vec3(1.,.92,.78)*1.35;
-env+=smoothstep(.0,.25,1.-y)*vec3(.05,.08,.2);
-env+=pow(max(dot(Rf,normalize(vec3(.55,.65,.5))),0.),36.)*2.2;
-env+=pow(max(dot(Rf,normalize(vec3(-.7,-.15,.45))),0.),10.)*vec3(.22,.38,1.)*1.1;
-env+=pow(max(dot(Rf,normalize(vec3(.1,-.8,.6))),0.),18.)*vec3(1.,.75,.4)*.7;
-vec3 tint=mix(vec3(.92,.94,1.),vec3(1.,.78,.45),uGold);
-vec3 col=env*tint*1.15;
-col+=fr*mix(vec3(.35,.5,1.),vec3(1.,.82,.5),uGold)*(.55+uGlow);
-col+=vec3(.9,.7,.35)*uGold*smoothstep(.05,.3,vD)*.12;
-gl_FragColor=vec4(pow(col,vec3(.9)),1.);}`;
+float fr=pow(1.-max(dot(N,V),0.),2.5);float y=Rf.y;
+vec3 top=vec3(1.,.99,.97),mid=vec3(.05,.08,.2),bot=vec3(.5,.42,.32);
+vec3 env=y>0.?mix(mid,top,smoothstep(.02,.75,y)):mix(mid,bot,smoothstep(-.02,-.7,y));
+env*=.35+.65*smoothstep(0.,.08,abs(y));
+env+=pow(max(dot(Rf,normalize(vec3(.6,.45,.65))),0.),7.)*vec3(1.,.95,.85)*1.3;
+env+=pow(max(dot(Rf,normalize(vec3(-.75,.1,.5))),0.),5.)*vec3(.3,.45,1.)*.9;
+vec3 tint=mix(vec3(.9,.93,1.),vec3(1.,.8,.48),uGold);
+vec3 col=env*tint;
+col+=fr*mix(vec3(.3,.45,1.),vec3(1.,.8,.45),uGold)*(.45+uGlow);
+col=col/(1.+col*.18);
+gl_FragColor=vec4(col,1.);}`;
 function blobMat(){return new T.ShaderMaterial({vertexShader:VS,fragmentShader:FS,uniforms:{uTime:{value:0},uAmp:{value:.16},uFreq:{value:1.3},uSpike:{value:0},uPoke:{value:new T.Vector3()},uGold:{value:.85},uGlow:{value:0}}})}
 const det=mob()?36:56;
 const blob=new T.Mesh(new T.IcosahedronGeometry(1.15,det),blobMat());S.add(blob);
@@ -253,8 +252,8 @@ function frameLoop(){
   const sc=(m?.72:1)*(1+ex*.08-end*.08);blob.scale.setScalar(sc);
   blob.rotation.y=t*.15+mx*.6;blob.rotation.x=my*.4;
   const u=blob.material.uniforms;
-  u.uTime.value=t;u.uAmp.value=.15+ex*.14+back*.04+vel*.0025;u.uFreq.value=1.25+ex*.6;
-  u.uSpike.value=ex*.22;u.uGold.value=lerp(lerp(.9,.15,ex),.9,Math.max(ref,end));u.uGlow.value=end*.5;
+  u.uTime.value=t;u.uAmp.value=.12+ex*.1+back*.03+vel*.002;u.uFreq.value=1.05+ex*.35;
+  u.uSpike.value=ex*.18;u.uGold.value=lerp(lerp(.9,.15,ex),.9,Math.max(ref,end));u.uGlow.value=end*.5;
   ray.set(mx*2,-my*2,1.4).normalize();poke.lerp(Math.abs(tx)+Math.abs(ty)>0?ray.multiplyScalar(1):ray.multiplyScalar(0),.08);u.uPoke.value.copy(poke);
   drops.forEach((d,i)=>{const a=t*.6+i*2.094,rr=1.75*sc;d.position.set(X+Math.cos(a)*rr,Y+Math.sin(a*1.3)*.5,Z+Math.sin(a)*rr*.8);d.scale.setScalar(ex*sc*(1+.15*Math.sin(t*2+i)));
     const du=d.material.uniforms;du.uTime.value=t+i*3;du.uGold.value=[.9,.2,.55][i];du.uAmp.value=.06});
