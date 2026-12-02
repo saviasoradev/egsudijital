@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EGSU 3D Deneme</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Manrope:wght@400;500;600;700&display=swap">
+<style>
+/*
+VOICE: kurumsal, VIP, sakin güven; az söz, büyük ışık.
+IDEA: ışıkta akan sıvı metal — kaydırdıkça şekil değiştirir, damlalara ayrılır, yeniden birleşir.
+PICTURE: gerçek zamanlı altın-krom sıvı küre, altın halkalar ve toz ışıkları içinde.
+COLOUR and TYPE: gece laciverti #050915, platin #E9ECF3, altın #D6B676; Syne başlıklar, Manrope metin.
+LAYOUT: tam ekran sahne sabit arkada, içerik bantları önünde akar; telefonda sahne üstte küçülür.
+*/
+:root{color-scheme:dark;--bg:#050915;--navy:#0A132E;--n2:#101B3D;--ink:#E9ECF3;--mute:#9AA3BE;--gold:#D6B676;--gold2:#F3E2B8;--line:rgba(233,236,243,.12)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip}
+#gl{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block;background:radial-gradient(900px circle at 70% 30%,#16295e,transparent 60%),var(--bg)}
+main,header,footer{position:relative;z-index:1}
+a{color:inherit}
+h1,h2,h3{font-family:Syne,"Arial Black",sans-serif;line-height:1.05;margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:clamp(32px,4.4vw,62px);font-weight:800}
+h2{font-size:clamp(28px,3.6vw,48px);font-weight:800}
+h3{font-size:20px;font-weight:700}
+p{margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(5vw,18px)}
+.metal{background:linear-gradient(100deg,#fff 0%,#c9cfdd 35%,#F3E2B8 55%,#fff 75%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hdr{position:fixed;top:0;left:0;right:0;z-index:5;transition:background .3s,border-color .3s;border-bottom:1px solid transparent}
+.hdr.on{background:rgba(5,9,21,.72);backdrop-filter:blur(14px);border-color:var(--line)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;height:72px}
+.logo{font:800 26px/1 Syne,sans-serif;letter-spacing:.06em;text-decoration:none}
+.nav{display:flex;gap:26px;align-items:center;flex-wrap:wrap}
+.nav a{text-decoration:none;color:var(--mute);font-weight:600;font-size:15px}
+.nav a:hover{color:var(--gold2)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border-radius:999px;font-weight:700;text-decoration:none;border:1px solid transparent;cursor:pointer;font-size:15px;transition:transform .25s,border-color .25s}
+.btn:hover{transform:translateY(-2px)}
+.gold{background:linear-gradient(135deg,#F3E2B8,#D6B676 50%,#A9873F);color:#0A132E}
+.ghost{border-color:rgba(233,236,243,.25);color:var(--ink)}
+.ghost:hover{border-color:var(--gold)}
+.nav .gold{color:#0A132E;min-height:42px;padding:0 18px}
+.hero{min-height:100svh;display:flex;align-items:center;padding:110px 0 60px}
+.hero .wrap{width:100%}
+.hero .txt{max-width:640px}
+.pill{display:inline-flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:14px;color:var(--mute);margin-bottom:26px;background:rgba(5,9,21,.4)}
+.pill b{width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 12px var(--gold)}
+.lead{font-size:18px;color:#C4CADB;margin:24px 0 34px;max-width:32em}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.hint{margin-top:44px;font-size:13px;color:var(--mute);display:flex;gap:10px;align-items:center}
+.hint i{width:1px;height:34px;background:linear-gradient(var(--gold),transparent);display:block}
+.band{padding:clamp(80px,12vh,140px) 0}
+.side{max-width:520px}
+.side.r{margin-left:auto}
+.kick{color:var(--gold);font-weight:700;font-size:15px;margin-bottom:14px}
+.sub{color:#B8BFD2;margin-top:18px;font-size:17px}
+.layers{display:grid;gap:14px;margin-top:34px}
+.layer{display:grid;grid-template-columns:44px 1fr;gap:14px;padding:18px 20px;border:1px solid var(--line);border-radius:16px;background:rgba(10,19,46,.62);backdrop-filter:blur(8px)}
+.layer svg{width:44px;height:44px;padding:10px;border-radius:12px;background:rgba(214,182,118,.12);stroke:var(--gold2);fill:none;stroke-width:1.8}
+.layer p{color:var(--mute);font-size:15px;margin-top:4px}
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:44px}
+.plan{border:1px solid var(--line);border-radius:22px;padding:30px 26px;background:rgba(10,19,46,.7);backdrop-filter:blur(10px);display:flex;flex-direction:column}
+.plan.vip{border-color:rgba(214,182,118,.55);box-shadow:0 30px 80px -30px rgba(214,182,118,.35)}
+.tag{align-self:flex-start;font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:999px;background:rgba(214,182,118,.14);color:var(--gold2);margin-bottom:16px}
+.price{font:800 clamp(36px,3.4vw,48px)/1 Syne,sans-serif;margin:18px 0 6px;white-space:nowrap}
+.price small{font-size:.5em;color:var(--mute)}
+.plan ul{list-style:none;padding:0;margin:22px 0 26px;display:grid;gap:9px;font-size:15px;color:#C4CADB;flex:1}
+.plan li{padding-left:24px;position:relative}
+.plan li:before{content:"";position:absolute;left:2px;top:.55em;width:10px;height:6px;border-left:2px solid var(--gold);border-bottom:2px solid var(--gold);transform:rotate(-45deg)}
+.refs{display:grid;gap:14px;margin-top:34px}
+.ref{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 22px;border:1px solid var(--line);border-radius:16px;background:rgba(10,19,46,.62);backdrop-filter:blur(8px);text-decoration:none;transition:border-color .3s}
+.ref:hover{border-color:var(--gold)}
+.ref span{color:var(--mute);font-size:14px}
+.ref em{font-style:normal;color:var(--gold2);font-weight:700;white-space:nowrap}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:40px;counter-reset:s}
+.step{padding:24px;border-top:2px solid var(--gold);background:rgba(10,19,46,.55);border-radius:0 0 16px 16px;backdrop-filter:blur(8px)}
+.step b{font:800 15px Syne,sans-serif;color:var(--gold)}
+.step p{color:var(--mute);font-size:15px;margin-top:8px}
+.contact{text-align:center}
+.contact h2{font-size:clamp(34px,5vw,68px)}
+.contact .cta{justify-content:center;margin-top:36px}
+.lines{display:flex;gap:10px 28px;justify-content:center;flex-wrap:wrap;margin-top:30px;color:var(--mute)}
+.lines span{white-space:nowrap}
+footer{border-top:1px solid var(--line);padding:28px 0;color:var(--mute);font-size:14px;background:rgba(5,9,21,.8)}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.note{font-size:13px;color:var(--mute)}
+.load{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:var(--bg);transition:opacity .8s}
+.load.out{opacity:0;pointer-events:none}
+.load div{font:800 30px Syne,sans-serif;letter-spacing:.1em}
+.load i{display:block;height:2px;margin-top:16px;background:var(--gold);transform-origin:left;animation:ld 1.2s ease-in-out infinite}
+@keyframes ld{0%{transform:scaleX(0)}100%{transform:scaleX(1);opacity:0}}
+@media(max-width:900px){.plans,.steps{grid-template-columns:minmax(0,1fr)}.nav a:not(.gold){display:none}.side,.side.r{max-width:none;margin:0}.hero{align-items:flex-end;padding-top:46svh}.band{padding:70px 0}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
+</style>
+</head>
+<body>
+<div class="load" id="load"><div><span class="metal">EGSU</span><i></i></div></div>
+<canvas id="gl" aria-hidden="true"></canvas>
+<header class="hdr" id="hdr"><div class="wrap bar">
+  <a class="logo metal" href="#top">EGSU</a>
+  <nav class="nav"><a href="#katman">Nasıl çalışır</a><a href="#paket">Paketler</a><a href="#ref">Referanslar</a><a class="btn gold" href="#iletisim">Teklif al</a></nav>
+</div></header>
+
+<main>
+<section class="hero" id="top"><div class="wrap"><div class="txt">
+  <p class="pill"><b></b>Kurumsal web tasarım ajansı</p>
+  <h1 class="metal">Prestijinize yakışan web sitesi</h1>
+  <p class="lead">Kurumsal site, e-ticaret, SEO ve Google Ads. Domain, hosting ve SSL her pakette dahil, siteniz en erken 3 iş gününde yayında.</p>
+  <div class="cta"><a class="btn gold" href="#paket">Paketleri incele</a><a class="btn ghost" href="#iletisim">Ücretsiz teklif al</a></div>
+  <p class="hint"><i></i>Fareyi gezdirin, sonra kaydırın</p>
+</div></div></section>
+
+<section class="band" id="katman"><div class="wrap"><div class="side r">
+  <p class="kick">Bir sitenin içinde ne var?</p>
+  <h2>Üç katman, tek kusursuz sonuç</h2>
+  <p class="sub">Her site üç katmandan oluşur. Hepsini ayrı ayrı, aynı özenle kuruyoruz.</p>
+  <div class="layers">
+    <div class="layer"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 9h18M8 21h8"/></svg><div><h3>Tasarım</h3><p>Markanıza özel, her ekranda kusursuz görünen arayüz.</p></div></div>
+    <div class="layer"><svg viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg><div><h3>Altyapı</h3><p>Hızlı açılan kod, yönetim paneli, SSL ve hosting.</p></div></div>
+    <div class="layer"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><div><h3>Görünürlük</h3><p>Google ve yapay zekâ aramalarında bulunmanız için SEO.</p></div></div>
+  </div>
+</div></div></section>
+
+<section class="band" id="paket"><div class="wrap">
+  <p class="kick">Paketler</p>
+  <h2>Gizli maliyet yok</h2>
+  <p class="sub">Her pakette domain, hosting, SSL ve logo tasarımı ücretsiz.</p>
+  <div class="plans" id="plans"></div>
+</div></section>
+
+<section class="band" id="ref"><div class="wrap"><div class="side">
+  <p class="kick">Referanslar</p>
+  <h2>Yayındaki işlerimiz</h2>
+  <div class="refs">
+    <a class="ref" href="https://senparke.com.tr" target="_blank" rel="noopener"><div><h3>Şen Parke</h3><span>Parke ve mutfak dolabı</span></div><em>Siteyi aç ↗</em></a>
+    <a class="ref" href="https://primebarbers.com.tr" target="_blank" rel="noopener"><div><h3>Prime Barbers</h3><span>Berber</span></div><em>Siteyi aç ↗</em></a>
+    <a class="ref" href="https://rree.site" target="_blank" rel="noopener"><div><h3>rree</h3><span>Müzik / sanatçı</span></div><em>Siteyi aç ↗</em></a>
+  </div>
+</div></div></section>
+
+<section class="band" id="surec"><div class="wrap">
+  <p class="kick">Süreç</p>
+  <h2>İlk görüşmeden yayına dört adım</h2>
+  <div class="steps">
+    <div class="step"><b>Tanışma</b><p>Hedeflerinizi ve sitede olmasını istediklerinizi konuşuyoruz.</p></div>
+    <div class="step"><b>Teklif</b><p>Net fiyatı ve teslim tarihini yazılı olarak paylaşıyoruz.</p></div>
+    <div class="step"><b>Tasarım</b><p>Markanıza özel tasarımı ve içeriği hazırlıyoruz.</p></div>
+    <div class="step"><b>Yayın</b><p>Sitenizi açıyor, yönetim panelini gösteriyoruz.</p></div>
+  </div>
+</div></section>
+
+<section class="band contact" id="iletisim"><div class="wrap">
+  <h2 class="metal">Projenizi konuşalım</h2>
+  <p class="sub">Türkiye'nin her yerine online, Alanya ve İstanbul'da yüz yüze.</p>
+  <div class="cta"><a class="btn gold" href="https://wa.me/905072461706?text=Merhaba%2C%20web%20sitesi%20i%C3%A7in%20bilgi%20almak%20istiyorum." target="_blank" rel="noopener">WhatsApp'tan yazın</a><a class="btn ghost" href="https://egsudijital.com" target="_blank" rel="noopener">egsudijital.com</a></div>
+  <p class="lines"><span>0507 246 17 06</span><span>0551 873 41 77</span><span>info@egsudijital.com</span></p>
+</div></section>
+</main>
+
+<footer><div class="wrap"><span>© 2026 EGSU</span><span class="note">3D deneme sürümü, canlı site değildir.</span></div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const plans=[
+  {n:'Standart',t:'%20 indirimli',p:'10.000',f:['İşletmeye özel tasarım','Domain, hosting, SSL','Yönetim paneli','Online randevu','10 sayfaya kadar']},
+  {n:'Gelişmiş',t:'En çok tercih edilen',p:'15.000',v:1,f:['Standart paketteki her şey','5 kurumsal e-posta','20 sayfaya kadar','Hız optimizasyonu','Analytics ve Search Console','2 dil seçeneği']},
+  {n:'E-ticaret',t:'Online satış',p:'30.000',f:['Standart paketteki her şey','Ürün ve kategori modülü','Sepet ve kredi kartı','Kupon ve üyelik sistemi','30 sayfaya kadar']}
+];
+document.getElementById('plans').innerHTML=plans.map(p=>`<div class="plan${p.v?' vip':''}"><span class="tag">${p.t}</span><h3>${p.n}</h3><p class="price">${p.p} <small>₺</small></p><ul>${p.f.map(x=>`<li>${x}</li>`).join('')}</ul><a class="btn ${p.v?'gold':'ghost'}" href="#iletisim">${p.n} paketini seç</a></div>`).join('');
+
+const hdr=document.getElementById('hdr'),load=document.getElementById('load');
+const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function done(){load.classList.add('out')}
+setTimeout(done,2500);
+
+const cv=document.getElementById('gl');
+let ok=!!window.THREE;
+try{if(ok){const t=document.createElement('canvas');ok=!!(t.getContext('webgl')||t.getContext('experimental-webgl'))}}catch(e){ok=false}
+if(!ok){done();addEventListener('scroll',()=>hdr.classList.toggle('on',scrollY>30),{passive:true})}
+else{
+const T=THREE,mob=()=>innerWidth<900;
+const R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+R.setPixelRatio(Math.min(devicePixelRatio,mob()?1.5:2));
+const S=new T.Scene();
+const C=new T.PerspectiveCamera(38,1,.1,60);C.position.set(0,0,9);
+
+const NOISE=`vec3 m289(vec3 x){return x-floor(x*(1./289.))*289.;}vec4 m289(vec4 x){return x-floor(x*(1./289.))*289.;}vec4 perm(vec4 x){return m289(((x*34.)+1.)*x);}vec4 tis(vec4 r){return 1.79284291400159-.85373472095314*r;}
+float snoise(vec3 v){const vec2 C=vec2(1./6.,1./3.);const vec4 D=vec4(0.,.5,1.,2.);vec3 i=floor(v+dot(v,C.yyy));vec3 x0=v-i+dot(i,C.xxx);vec3 g=step(x0.yzx,x0.xyz);vec3 l=1.-g;vec3 i1=min(g.xyz,l.zxy);vec3 i2=max(g.xyz,l.zxy);vec3 x1=x0-i1+C.xxx;vec3 x2=x0-i2+C.yyy;vec3 x3=x0-D.yyy;i=m289(i);vec4 p=perm(perm(perm(i.z+vec4(0.,i1.z,i2.z,1.))+i.y+vec4(0.,i1.y,i2.y,1.))+i.x+vec4(0.,i1.x,i2.x,1.));float n_=.142857142857;vec3 ns=n_*D.wyz-D.xzx;vec4 j=p-49.*floor(p*ns.z*ns.z);vec4 x_=floor(j*ns.z);vec4 y_=floor(j-7.*x_);vec4 x=x_*ns.x+ns.yyyy;vec4 y=y_*ns.x+ns.yyyy;vec4 h=1.-abs(x)-abs(y);vec4 b0=vec4(x.xy,y.xy);vec4 b1=vec4(x.zw,y.zw);vec4 s0=floor(b0)*2.+1.;vec4 s1=floor(b1)*2.+1.;vec4 sh=-step(h,vec4(0.));vec4 a0=b0.xzyw+s0.xzyw*sh.xxyy;vec4 a1=b1.xzyw+s1.xzyw*sh.zzww;vec3 p0=vec3(a0.xy,h.x);vec3 p1=vec3(a0.zw,h.y);vec3 p2=vec3(a1.xy,h.z);vec3 p3=vec3(a1.zw,h.w);vec4 norm=tis(vec4(dot(p0,p0),dot(p1,p1),dot(p2,p2),dot(p3,p3)));p0*=norm.x;p1*=norm.y;p2*=norm.z;p3*=norm.w;vec4 m=max(.6-vec4(dot(x0,x0),dot(x1,x1),dot(x2,x2),dot(x3,x3)),0.);m=m*m;return 42.*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));}`;
+const VS=NOISE+`
+uniform float uTime,uAmp,uFreq,uSpike;uniform vec3 uPoke;
+varying vec3 vN,vPos;varying float vD;
+float disp(vec3 q){vec3 d=normalize(q);float n=snoise(d*uFreq+vec3(uTime*.22,uTime*.17,-uTime*.19))*uAmp;n+=snoise(d*uFreq*2.4-uTime*.31)*uAmp*.32;n+=pow(max(snoise(d*3.1+uTime*.12),0.),2.)*uSpike;n+=smoothstep(.75,1.,dot(d,uPoke))*.18*length(uPoke);return n;}
+void main(){vec3 n=normalize(position);float r=length(position);
+vec3 tg=normalize(cross(n,abs(n.y)<.99?vec3(0.,1.,0.):vec3(1.,0.,0.)));vec3 bt=normalize(cross(n,tg));float e=.012;
+vec3 q0=n*(r+disp(n));vec3 a=normalize(n+tg*e);vec3 q1=a*(r+disp(a));vec3 b=normalize(n+bt*e);vec3 q2=b*(r+disp(b));
+vec3 nn=normalize(cross(q1-q0,q2-q0));if(dot(nn,n)<0.)nn=-nn;
+vN=normalize(normalMatrix*nn);vec4 mv=modelViewMatrix*vec4(q0,1.);vPos=mv.xyz;vD=disp(n);gl_Position=projectionMatrix*mv;}`;
+const FS=`uniform float uGold,uTime,uGlow;varying vec3 vN,vPos;varying float vD;
+void main(){vec3 V=normalize(-vPos),N=normalize(vN),Rf=reflect(-V,N);
+float fr=pow(1.-max(dot(N,V),0.),3.);float y=Rf.y*.5+.5;
+vec3 env=mix(vec3(.015,.03,.09),vec3(.42,.5,.72),smoothstep(.42,1.,y));
+env+=(smoothstep(.47,.5,y)-smoothstep(.5,.6,y))*vec3(1.,.92,.78)*1.35;
+env+=smoothstep(.0,.25,1.-y)*vec3(.05,.08,.2);
+env+=pow(max(dot(Rf,normalize(vec3(.55,.65,.5))),0.),36.)*2.2;
+env+=pow(max(dot(Rf,normalize(vec3(-.7,-.15,.45))),0.),10.)*vec3(.22,.38,1.)*1.1;
+env+=pow(max(dot(Rf,normalize(vec3(.1,-.8,.6))),0.),18.)*vec3(1.,.75,.4)*.7;
+vec3 tint=mix(vec3(.92,.94,1.),vec3(1.,.78,.45),uGold);
+vec3 col=env*tint*1.15;
+col+=fr*mix(vec3(.35,.5,1.),vec3(1.,.82,.5),uGold)*(.55+uGlow);
+col+=vec3(.9,.7,.35)*uGold*smoothstep(.05,.3,vD)*.12;
+gl_FragColor=vec4(pow(col,vec3(.9)),1.);}`;
+function blobMat(){return new T.ShaderMaterial({vertexShader:VS,fragmentShader:FS,uniforms:{uTime:{value:0},uAmp:{value:.16},uFreq:{value:1.3},uSpike:{value:0},uPoke:{value:new T.Vector3()},uGold:{value:.85},uGlow:{value:0}}})}
+const det=mob()?36:56;
+const blob=new T.Mesh(new T.IcosahedronGeometry(1.15,det),blobMat());S.add(blob);
+const drops=[0,1,2].map(i=>{const m=new T.Mesh(new T.IcosahedronGeometry(.2,14),blobMat());m.material.uniforms.uAmp.value=.05;m.material.uniforms.uFreq.value=2;m.scale.setScalar(0);S.add(m);return m});
+
+S.add(new T.AmbientLight(0x6a7bb0,.6));
+const key=new T.DirectionalLight(0xffe2a8,1.6);key.position.set(4,5,6);S.add(key);
+const gold=new T.MeshPhysicalMaterial({color:0xd6b676,metalness:.7,roughness:.25,clearcoat:.6,emissive:0x5a4310,emissiveIntensity:.7});
+const ring1=new T.Mesh(new T.TorusGeometry(2.2,.016,12,200),gold);ring1.rotation.x=1.2;S.add(ring1);
+const ring2=new T.Mesh(new T.TorusGeometry(2.6,.009,10,200),gold);ring2.rotation.set(.3,.9,0);S.add(ring2);
+
+const N=mob()?700:1400,pos=new Float32Array(N*3);
+for(let i=0;i<N;i++){const r=4+Math.random()*9,a=Math.random()*Math.PI*2,y=(Math.random()-.5)*12;pos[i*3]=Math.cos(a)*r;pos[i*3+1]=y;pos[i*3+2]=Math.sin(a)*r-4}
+const pg=new T.BufferGeometry();pg.setAttribute('position',new T.BufferAttribute(pos,3));
+const dust=new T.Points(pg,new T.PointsMaterial({color:0xf3e2b8,size:.035,transparent:true,opacity:.75,depthWrite:false}));S.add(dust);
+
+function size(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix()}
+size();addEventListener('resize',size);
+
+let mx=0,my=0,tx=0,ty=0,sp=0,ssp=0;
+addEventListener('pointermove',e=>{tx=e.clientX/innerWidth-.5;ty=e.clientY/innerHeight-.5},{passive:true});
+function prog(){const m=document.documentElement.scrollHeight-innerHeight;return m>0?scrollY/m:0}
+addEventListener('scroll',()=>{hdr.classList.toggle('on',scrollY>30);sp=prog()},{passive:true});
+const lerp=(a,b,t)=>a+(b-a)*t,cl=v=>Math.max(0,Math.min(1,v)),ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+const poke=new T.Vector3(),ray=new T.Vector3();let vel=0,lastY=scrollY;
+
+const clock=new T.Clock();
+function frameLoop(){
+  const t=rm?0:clock.getElapsedTime(),m=mob();
+  ssp=rm?sp:lerp(ssp,sp,.08);mx=lerp(mx,tx,.06);my=lerp(my,ty,.06);
+  const v=scrollY-lastY;lastY=scrollY;vel=lerp(vel,Math.min(Math.abs(v),80),.1);
+  const p=ssp,vh=innerHeight,sec=id=>{const e=document.getElementById(id);if(!e)return 0;return cl((vh*.85-e.getBoundingClientRect().top)/(vh*.55))};
+  const k=sec('katman'),pk=sec('paket'),rf=sec('ref'),su=sec('surec'),en=sec('iletisim');
+  const ex=ease(k)*(1-ease(pk)),back=ease(pk)*(1-ease(rf))+ease(su)*(1-ease(en)),ref=ease(rf)*(1-ease(su)),end=ease(en);
+  let X=lerp(1.9,-1.9,ease(k));X=lerp(X,0,ease(pk));X=lerp(X,2.05,ease(rf));X=lerp(X,0,ease(su));
+  let Y=lerp(0,.1,back);Y=lerp(Y,1.15,end);let Z=lerp(0,-3.4,back);Z=lerp(Z,-2,end);
+  if(m){X=0;Y=lerp(1.55,.5,ease(k));Y=lerp(Y,1.3,end);Z=lerp(0,-3,ease(k))}
+  blob.position.set(X,Y+Math.sin(t*.8)*.07,Z);
+  const sc=(m?.72:1)*(1+ex*.08-end*.08);blob.scale.setScalar(sc);
+  blob.rotation.y=t*.15+mx*.6;blob.rotation.x=my*.4;
+  const u=blob.material.uniforms;
+  u.uTime.value=t;u.uAmp.value=.15+ex*.14+back*.04+vel*.0025;u.uFreq.value=1.25+ex*.6;
+  u.uSpike.value=ex*.22;u.uGold.value=lerp(lerp(.9,.15,ex),.9,Math.max(ref,end));u.uGlow.value=end*.5;
+  ray.set(mx*2,-my*2,1.4).normalize();poke.lerp(Math.abs(tx)+Math.abs(ty)>0?ray.multiplyScalar(1):ray.multiplyScalar(0),.08);u.uPoke.value.copy(poke);
+  drops.forEach((d,i)=>{const a=t*.6+i*2.094,rr=1.75*sc;d.position.set(X+Math.cos(a)*rr,Y+Math.sin(a*1.3)*.5,Z+Math.sin(a)*rr*.8);d.scale.setScalar(ex*sc*(1+.15*Math.sin(t*2+i)));
+    const du=d.material.uniforms;du.uTime.value=t+i*3;du.uGold.value=[.9,.2,.55][i];du.uAmp.value=.06});
+  ring1.rotation.z=t*.18;ring2.rotation.z=-t*.12;ring1.position.copy(blob.position);ring2.position.copy(blob.position);
+  ring1.scale.setScalar(sc*(1+ex*.35+end*.15));ring2.scale.setScalar(sc*(1+ex*.5));
+  ring1.rotation.x=1.2-ex*.5;ring2.rotation.y=.9+ex*.6;
+  dust.rotation.y=t*.02+p*1.2;dust.position.y=-p*3;
+  C.position.x=mx*.6;C.position.y=-my*.4;C.lookAt(0,0,0);
+  R.render(S,C);
+  if(!rm)requestAnimationFrame(frameLoop);
+}
+done();frameLoop();
+if(rm)addEventListener('scroll',()=>requestAnimationFrame(frameLoop),{passive:true});
+}
+}
+</script>
+</body>
+</html>
