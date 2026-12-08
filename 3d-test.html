@@ -246,16 +246,16 @@ if(prg){
   let mx=0,my=0,tx=0,ty=0;
   addEventListener('pointermove',e=>{tx=e.clientX/innerWidth-.5;ty=e.clientY/innerHeight-.5},{passive:true});
   const lerp=(a,b,t)=>a+(b-a)*t,cl=v=>Math.max(0,Math.min(1,v)),ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
-  const st={x:1.75,y:0,s:1,sp:0,g:.95,gl:0};
+  const st={x:1.1,y:0,s:.74,sp:0,g:.95,gl:0};
   let visible=true,last=0,slow=0,t0=performance.now();
   document.addEventListener('visibilitychange',()=>{visible=!document.hidden;if(visible)requestAnimationFrame(loop)});
   function target(){
     const vh=innerHeight,sec=id=>{const e=document.getElementById(id);return e?cl((vh*.85-e.getBoundingClientRect().top)/(vh*.55)):0};
     const k=ease(sec('katman')),pk=ease(sec('paket')),rf=ease(sec('ref')),su=ease(sec('surec')),en=ease(sec('iletisim'));
     const asp=innerWidth/innerHeight,half=asp*.5*6/1.8,m=mob();
-    let x=lerp(half*.42,-half*.45,k);x=lerp(x,0,pk);x=lerp(x,half*.46,rf);x=lerp(x,0,su);
-    let y=0,s=1;const back=pk*(1-rf)+su*(1-en);s=lerp(1,.55,back);y=lerp(0,.15,back);
-    s=lerp(s,.7,en);y=lerp(y,1.05,en);
+    let x=lerp(half*.4,-half*.43,k);x=lerp(x,0,pk);x=lerp(x,half*.44,rf);x=lerp(x,0,su);
+    let y=0,s=lerp(.74,.82,k);const back=pk*(1-rf)+su*(1-en);s=lerp(s,.45,back);y=lerp(0,.15,back);
+    s=lerp(s,.55,en);y=lerp(y,1.1,en);
     if(m){x=0;s=lerp(.62,.4,k)*(1-en*.2);y=lerp(.95,.55,k);y=lerp(y,1.05,en)}
     const split=k*(1-pk)+rf*0;
     const gold=lerp(lerp(.95,.1,k*(1-pk)),.95,Math.max(rf,en));
