@@ -59,7 +59,8 @@
       '<link rel="canonical" href="' + o.url + '">\n' +
       '<link rel="alternate" hreflang="tr-TR" href="' + o.url + '">\n' +
       '<link rel="alternate" hreflang="x-default" href="' + o.url + '">\n' +
-      '<meta name="author" content="EGSU">\n<meta name="theme-color" content="#0A132E">\n<meta name="format-detection" content="telephone=no">\n' +
+      '<meta name="author" content="' + esc(o.author || 'EGSU') + '">\n' + (o.modified ? '<meta property="og:updated_time" content="' + o.modified + '">\n' : '') +
+      '<meta name="theme-color" content="#0A132E">\n<meta name="format-detection" content="telephone=no">\n' +
       '<meta property="og:type" content="website">\n<meta property="og:locale" content="tr_TR">\n<meta property="og:site_name" content="EGSU">\n' +
       '<meta property="og:url" content="' + o.url + '">\n' +
       '<meta property="og:title" content="' + esc(o.shareTitle) + '">\n' +
@@ -93,14 +94,18 @@
       '      <div class="links" id="links">' + navLinks(data, home) + '<a href="' + (home ? '' : '/') + '#iletisim" class="btn btn-gold btn-sm" data-mag>Teklif al</a></div>\n' +
       '      <button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="links">Menü</button>\n    </nav>\n  </div>\n</header>\n';
   }
-  function footer(data, home) {
+  function trDate(d) { var m = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'], p = String(d).split('-'); return p.length === 3 ? (+p[2]) + ' ' + m[+p[1] - 1] + ' ' + p[0] : d; }
+  function social(data) { var l = (data.seo.sameAs || []).filter(Boolean); if (!l.length) return ''; return ' · ' + l.map(function (u) { var n = 'Profil'; try { n = new URL(u).hostname.replace(/^www\./, '').split('.')[0]; n = n.charAt(0).toUpperCase() + n.slice(1); } catch (e) {} return '<a href="' + esc(u) + '" target="_blank" rel="noopener me">' + esc(n) + '</a>'; }).join(' · '); }
+  function footer(data, home, today) {
     var p = home ? '' : '/';
     var refs = '<a href="/referanslar/">' + esc(data.references.navLabel) + '</a>';
     return '<footer>\n  <div class="wrap">\n' +
       '    <picture><source srcset="/logo.webp" type="image/webp"><img class="f-mark" data-fx-mark src="/logo.png" width="441" height="64" alt="" loading="lazy" decoding="async"></picture>\n' +
       '    <div class="ft">\n      <a href="' + (home ? '#top' : '/') + '" class="logo" aria-label="EGSU ana sayfa"><picture><source srcset="/logo.webp" type="image/webp"><img src="/logo.png" width="207" height="30" alt="EGSU" loading="lazy"></picture></a>\n' +
       '      <nav aria-label="Alt menü"><a href="' + p + '#hizmetler">Hizmetler</a><a href="' + p + '#paketler">Paketler</a><a href="' + p + '#fiyatlar">Fiyat listesi</a>' + refs + '<a href="' + p + '#sss">Sorular</a><a href="' + p + '#iletisim">İletişim</a></nav>\n' +
-      '      <p>' + esc(data.footer.copyright) + '</p>\n    </div>\n  </div>\n</footer>\n\n' +
+      '      <p>' + esc(data.footer.copyright) + '</p>\n    </div>\n' +
+      '    <p class="f-by">Hazırlayan: ' + esc(data.seo.author || 'EGSU') + ' · Son güncelleme: <time datetime="' + today + '">' + trDate(today) + '</time>' + social(data) + '</p>\n' +
+      '  </div>\n</footer>\n\n' +
       '<a href="' + esc(wa(data, data.contact.whatsappMessage)) + '" target="_blank" rel="noopener" class="float-wa" aria-label="WhatsApp ile yazın"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#wa"/></svg></a>\n\n' +
       '<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">\n  <symbol id="wa" viewBox="0 0 24 24"><path d="M17.5 14.4c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.1-.7.1-.2.3-.8.9-.9 1.1-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6l.4-.5c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.7-.7 2-1.4.2-.7.2-1.2.2-1.4-.1-.1-.3-.2-.6-.3zM12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/></symbol>\n</svg>\n';
   }
@@ -115,6 +120,7 @@
       telephone: c.phones[0] ? telLd(c.phones[0]) : undefined,
       contactPoint: c.phones.map(function (p, i) { return { '@type': 'ContactPoint', telephone: telLd(p), contactType: i ? 'sales' : 'customer service', areaServed: 'TR', availableLanguage: 'Turkish' }; }),
       email: c.email, priceRange: s.priceRange, currenciesAccepted: 'TRY',
+      sameAs: (s.sameAs || []).filter(Boolean).length ? (s.sameAs || []).filter(Boolean) : undefined,
       address: { '@type': 'PostalAddress', addressCountry: 'TR' }, areaServed: areas,
       openingHoursSpecification: [{ '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: c.opens || '09:00', closes: c.closes || '18:00' }],
       knowsAbout: ['Web tasarım', 'Kurumsal web sitesi', 'E-ticaret sitesi', 'SEO', 'Google Ads', 'WordPress', 'Mobil uyumlu tasarım'],
@@ -136,12 +142,12 @@
       '@graph': [
         business(data),
         { '@type': 'WebSite', '@id': SITE + '/#site', url: SITE + '/', name: 'EGSU', inLanguage: 'tr-TR', publisher: { '@id': SITE + '/#isletme' } },
-        { '@type': 'WebPage', '@id': SITE + '/#sayfa', url: SITE + '/', name: data.seo.title, description: data.seo.description, inLanguage: 'tr-TR', isPartOf: { '@id': SITE + '/#site' }, about: { '@id': SITE + '/#isletme' }, dateModified: today, speakable: { '@type': 'SpeakableSpecification', cssSelector: ['.lead', '#kisaca .intro'] } },
+        { '@type': 'WebPage', '@id': SITE + '/#sayfa', url: SITE + '/', name: data.seo.title, description: data.seo.description, inLanguage: 'tr-TR', isPartOf: { '@id': SITE + '/#site' }, about: { '@id': SITE + '/#isletme' }, author: { '@id': SITE + '/#isletme' }, publisher: { '@id': SITE + '/#isletme' }, datePublished: data.seo.datePublished || undefined, dateModified: today, speakable: { '@type': 'SpeakableSpecification', cssSelector: ['.lead', '#kisaca .intro'] } },
         { '@type': 'FAQPage', '@id': SITE + '/#sss', mainEntity: data.faq.items.map(function (f) { return { '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } }; }) }
       ]
     };
     var o = [];
-    o.push(head({ tagId: data.seo.googleTagId, pre: true, title: data.seo.title, description: data.seo.description, shareTitle: data.seo.shareTitle, shareDescription: data.seo.shareDescription, url: SITE + '/', ld: ld, css: css,
+    o.push(head({ author: data.seo.author, modified: today, tagId: data.seo.googleTagId, pre: true, title: data.seo.title, description: data.seo.description, shareTitle: data.seo.shareTitle, shareDescription: data.seo.shareDescription, url: SITE + '/', ld: ld, css: css,
       preload: '<link rel="preload" as="image" href="/logo.webp" type="image/webp" fetchpriority="high">\n' }));
     o.push('<body>\n' + gtmNs(data) + '<a class="skip" href="#icerik">İçeriğe geç</a>\n');
     o.push('<div id="pre" aria-hidden="true"><div class="cols"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pl-in"><div class="lg"><img src="/logo.webp" width="441" height="64" alt="" fetchpriority="high"></div><div class="meta"><span class="bar"><i></i></span><span class="pct" id="pct">00</span></div></div></div>\n');
@@ -237,7 +243,7 @@
     var hi = data.packages.items.filter(function (p) { return p.highlight; })[0];
     o.push('          <div class="full"><label for="paket">Paket</label>\n            <select id="paket" name="paket">' + data.packages.items.map(function (p) { return '<option' + (p === hi ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join('') + '<option>Özel proje</option></select></div>\n');
     o.push('          <div class="full"><label for="detay">Projeniz hakkında</label><textarea id="detay" name="detay" required placeholder="Ne iş yapıyorsunuz, sitede neler olsun?"></textarea></div>\n          <div class="msg" id="msg" role="status" aria-live="polite"></div>\n          <button class="btn btn-gold full" type="submit" data-mag>' + esc(cs.button) + '</button>\n        </div>\n      </form>\n    </div>\n  </div>\n</section>\n\n</main>\n\n');
-    o.push(footer(data, true));
+    o.push(footer(data, true, today));
     o.push('\n<script>\n' + js + '\n</script>\n</body>\n</html>\n');
     return o.join('');
   }
@@ -250,7 +256,7 @@
     var ld = {
       '@context': 'https://schema.org',
       '@graph': [
-        { '@type': 'CollectionPage', '@id': url + '#sayfa', url: url, name: R.seoTitle, description: R.seoDescription, inLanguage: 'tr-TR', isPartOf: { '@id': SITE + '/#site' }, about: { '@id': SITE + '/#isletme' }, dateModified: today,
+        { '@type': 'CollectionPage', '@id': url + '#sayfa', url: url, name: R.seoTitle, description: R.seoDescription, inLanguage: 'tr-TR', isPartOf: { '@id': SITE + '/#site' }, about: { '@id': SITE + '/#isletme' }, author: { '@id': SITE + '/#isletme' }, publisher: { '@id': SITE + '/#isletme' }, datePublished: data.seo.datePublished || undefined, dateModified: today,
           breadcrumb: { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Ana sayfa', item: SITE + '/' }, { '@type': 'ListItem', position: 2, name: R.navLabel, item: url }] },
           mainEntity: { '@type': 'ItemList', numberOfItems: items.length, itemListElement: items.map(function (r, i) { var w = { '@type': 'CreativeWork', name: r.name, description: r.desc || undefined, creator: { '@id': SITE + '/#isletme' } }; if (r.url) w.url = r.url; if (r.image) w.image = SITE + '/' + r.image; if (r.year) w.dateCreated = String(r.year); return { '@type': 'ListItem', position: i + 1, item: w }; }) } },
         { '@type': 'WebSite', '@id': SITE + '/#site', url: SITE + '/', name: 'EGSU', inLanguage: 'tr-TR' },
@@ -259,7 +265,7 @@
     };
     var first = items[0] && items[0].image;
     var o = [];
-    o.push(head({ tagId: data.seo.googleTagId, pre: false, title: R.seoTitle, description: R.seoDescription, shareTitle: R.seoTitle, shareDescription: R.seoDescription, url: url, ld: ld, css: css,
+    o.push(head({ author: data.seo.author, modified: today, tagId: data.seo.googleTagId, pre: false, title: R.seoTitle, description: R.seoDescription, shareTitle: R.seoTitle, shareDescription: R.seoDescription, url: url, ld: ld, css: css,
       preload: first ? '<link rel="preload" as="image" href="' + esc(imgSrc(first)) + '" fetchpriority="high">\n' : '' }));
     o.push('<body class="sub">\n' + gtmNs(data) + '<a class="skip" href="#icerik">İçeriğe geç</a>\n<div id="prog" aria-hidden="true"></div>\n<div class="grain" aria-hidden="true"></div>\n\n');
     o.push(header(data, false));
@@ -293,7 +299,7 @@
       o.push('    </ul>\n');
     }
     o.push('  </div>\n</section>\n\n<section class="rf-cta" aria-labelledby="h-rfcta">\n  <div class="wrap">\n    <h2 class="sec-h metal" id="h-rfcta" data-split>' + esc(R.ctaTitle) + '</h2>\n    <p class="sec-p" data-r style="--d:.25s">' + esc(R.ctaText) + '</p>\n    <div class="cta" data-r style="--d:.35s"><a href="/#iletisim" class="btn btn-gold" data-mag>Ücretsiz teklif al</a><a href="' + esc(wa(data, data.contact.whatsappMessage)) + '" target="_blank" rel="noopener" class="btn btn-ghost btn-wa"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#wa"/></svg>WhatsApp\'tan yaz</a></div>\n  </div>\n</section>\n</main>\n\n');
-    o.push(footer(data, false));
+    o.push(footer(data, false, today));
     o.push('\n<script>\n' + js + '\n</script>\n</body>\n</html>\n');
     return o.join('');
   }

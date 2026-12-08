@@ -431,3 +431,5 @@ section.rf-list{padding:40px 0 130px}
 .rf-cta .sec-p{margin-left:auto;margin-right:auto}
 .rf-cta .cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:40px}
 @media(max-width:800px){.rf-grid{grid-template-columns:minmax(0,1fr);gap:28px}.rf-item:nth-child(even){margin-top:0}.rf-hero{padding:130px 0 40px}}
+.f-by{margin-top:26px;padding-top:20px;border-top:1px solid var(--line);font-size:13.5px;color:var(--mute)}
+.f-by a{color:var(--gold2);text-decoration:none}.f-by a:hover{text-decoration:underline}
